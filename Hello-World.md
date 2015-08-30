@@ -30,3 +30,15 @@ public class ExamplePlugin {
     }
 }
 ```
+
+@Injectで注入されないようなクラスではLookupを使用することで実装クラスを取得することができます。  
+Lookupを使用する場合は以下の様に書くことができます。
+```java
+public class ExamplePlugin {
+    @OnInit
+    public void init() {
+        NotificationService service = Lookup.lookup(NotificationService.class);
+        service.showWarning("Hello", "Hello World");
+    }
+}
+```
