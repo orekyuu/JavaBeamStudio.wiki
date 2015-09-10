@@ -18,7 +18,10 @@ UserStreamもTwitterUserが持っていて、メソッドチェーンでリス�
 UserStreamのイベントは、リスナーの登録解除を忘れ防止のために弱参照でリスナを保存しています。なので、必ずリスナは適当なフィールドへ束縛しておいてください。
 
 ```java
-OnStatus onStatus = new OnStatus() {
+//プラグインのエントリポイントとなるクラスはロードされてからOnInitなどの初期化メソッドを呼び出した後
+//どこにも保持されず破棄され、非staticフィールドに保持しておくとGCされるときにリスナが解除される
+//そのためstaticなフィールドに束縛しておく必要がある
+static OnStatus onStatus = new OnStatus() {
     @Override
     public void onStatus(Tweet tweet) {
         System.out.println(tweet.getText());
