@@ -15,26 +15,16 @@ service.allUser().each(user -> {
 
 # UserStreamを使用する
 UserStreamもTwitterUserが持っていて、メソッドチェーンでリスナを登録していく方式になっています。  
-UserStreamのイベントは、リスナーの登録解除を忘れ防止のために弱参照でリスナを保存しています。なので、必ずリスナは適当なフィールドへ束縛しておいてください。
+一時的なダイアログでイベントを受け取る場合は必ずremove○○メソッドで後処理を行ってください。
 
 ```java
-//プラグインのエントリポイントとなるクラスはロードされてからOnInitなどの初期化メソッドを呼び出した後
-//どこにも保持されず破棄され、非staticフィールドに保持しておくとGCされるときにリスナが解除される
-//そのためstaticなフィールドに束縛しておく必要がある
-static OnStatus onStatus = new OnStatus() {
-    @Override
-    public void onStatus(Tweet tweet) {
-        System.out.println(tweet.getText());
-    }
-};
-
 @Inject
 TwitterUserService service;
 
 @OnPostInit
 public void init() {
     service.allUser().each(user -> {
-        user.userStream().onStatus(onStatus);
+        user.userStream().onStatus(tweet -> System.out.println(tweet.getText));
     });
 }
 ```
